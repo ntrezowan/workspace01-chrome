@@ -4,8 +4,6 @@ Groups the tabs of one Chrome window into named workspaces. Switching moves live
 
 Firefox version: [workspace01-firefox](https://github.com/ntrezowan/workspace01-firefox)
 
-![Workspace01 popup in Chrome](store/screenshot01-dark-1280x800.png)
-
 ## Install
 
 Needs Chrome 123 or later.
