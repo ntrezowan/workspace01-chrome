@@ -1,61 +1,62 @@
 # Workspace01 for Chrome
 
-Single-window workspace manager for Chrome. Organize live tabs into named workspaces and switch between them without closing, recreating, or reloading tabs.
+Groups the tabs of one Chrome window into named workspaces. Switching moves live tabs in and out of the window, so they are not closed or reloaded.
 
-## Interface
+Firefox version: [workspace01-firefox](https://github.com/ntrezowan/workspace01-firefox)
 
-- Native-looking popup using system colors, light and dark.
-- Toolbar icon becomes a two-letter monogram of the current workspace; tooltip shows the full name.
-- Rows show name and tab count. Hover a row for hibernate, rename, and delete.
-- Drag rows to reorder.
-- `+` reveals the create form. `Enter` creates, `Esc` hides it.
-- Arrow keys highlight a workspace, `Enter` switches.
-- Count pill styles: filled = live tabs, outlined = hibernated, dashed = saved list only (no live window).
+![Workspace01 popup in Chrome](store/screenshot01-dark-1280x800.png)
 
-## Behavior
+## Install
 
-- First workspace adopts the currently open non-pinned tabs.
-- Later workspaces open one blank tab and do not steal tabs.
-- Switching never closes, recreates, discards, or reloads a tab.
-- Deleting a workspace closes its tabs.
-- Hibernate unloads a parked workspace's tabs from memory (`tabs.discard`). They reload on first use after switching back.
-- Reset moves every parked tab back into the current window and clears the workspace list.
-- Pinned tabs are global. Chrome unpins a tab when it moves between windows, so they are never moved.
+Needs Chrome 123 or later.
 
-## How it works in Chrome
+1. Clone or download this repo.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the folder.
 
-Chrome has no `tabs.hide()`. Inactive workspaces are **parked**: their tabs are moved into a dedicated minimized window and moved back on switch. Tab state (scroll, forms, logged-in sessions) survives because the tab itself is never recreated.
+## Use
 
-Each parked window's first tab is a small `park.html` page. That tab is the workspace's identity (it survives Chrome session restore), keeps the window alive when the workspace is empty, and stays active so all other tabs in the window can be hibernated.
+- Click `+` to create a workspace. The first one takes the tabs already open. Later ones start with a blank tab.
+- Click a workspace to switch, or use the arrow keys and `Enter`.
+- Drag rows to reorder them.
+- Hover over a row to hibernate, rename or delete it.
+- The toolbar icon shows the first two letters of the current workspace.
+- The tab count is outlined when a workspace is hibernated, and dashed when only its saved URLs are left.
 
-Every workspace's URL list is also saved locally. If a parked window is gone (Chrome quit without session restore, or the window was closed by hand), switching re-opens the workspace from the saved URLs. On startup, if Chrome opens with only a new-tab page and the current workspace has saved tabs, they are re-opened automatically after a few seconds.
+| Action | What happens to the tabs |
+| ------ | ------------------------ |
+| Switch | Moved between windows, never closed |
+| Hibernate | Unloaded from memory, and reloaded when opened again |
+| Delete | Closed |
+| Reset all workspaces | Open tabs move back to the main window; the workspace list and saved URLs are cleared |
 
-## Known limitations
+## How it works
 
-- Parked windows appear in the OS window list (Alt-Tab, Mission Control, taskbar). Chrome offers no hidden windows.
-- On macOS, creating a window with `focused: false` sometimes still raises it briefly. Chrome behavior, not fixable from an extension.
-- Tabs in a Chrome tab group lose the group when moved between windows.
-- Workspace state is global, not per window. The window you open the popup from is treated as the main window.
-- Not available in Incognito.
+Chrome cannot hide tabs, so each inactive workspace is parked in its own minimized window. The first tab there is `park.html`, which identifies the workspace and keeps the window open.
 
-## Local testing
+The URLs of each workspace are also saved locally. If a parked window is gone, for example after Chrome restarts without restoring the session, switching opens the tabs again from those URLs.
 
-1. Open `chrome://extensions`.
-2. Turn on **Developer mode** (top right).
-3. Click **Load unpacked** and select this folder.
-4. Click the puzzle icon in the toolbar and pin Workspace01.
-5. After editing files, click the reload icon on the extension card. Popup and background changes need the reload; the badge updates on the next popup open.
-6. Background errors: click **Service worker** on the card to open its DevTools console. Popup errors: right-click the popup and choose **Inspect**.
+## Notes
+
+- Parked windows still show in Mission Control, Alt-Tab and the taskbar.
+- On macOS, a parked window may appear for a moment when it is created.
+- Pinned tabs stay in the main window and are never moved.
+- Tabs in a tab group lose the group when they move.
+- It does not run in Incognito.
 
 ## Permissions
 
 | Permission | Why |
 | ---------- | --- |
-| `tabs` | Read tab URLs and titles for the saved workspace list; move tabs between windows on switch. |
-| `storage` | Store workspace names, order, and saved tab lists locally. |
+| `tabs` | Read tab URLs and titles, and move tabs between windows |
+| `storage` | Save workspace names, order, tab URLs and titles |
 
-No data leaves the browser. See [PRIVACY.md](PRIVACY.md).
+It makes no network requests. See [PRIVACY.md](PRIVACY.md).
+
+## Build
+
+`./build.sh` creates `dist/workspace01-chrome-<version>.zip`.
 
 ## License
 
-MIT
+[MIT](LICENSE)
